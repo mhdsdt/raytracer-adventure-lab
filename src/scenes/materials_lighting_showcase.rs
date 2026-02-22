@@ -4,8 +4,6 @@ use crate::core::math::{Color, Vec3};
 use crate::core::scene::{CameraPreset, Scene};
 use crate::core::texture::Texture;
 
-/// Scene 1: Materials and Lighting Showcase
-/// Demonstrates spheres, material variation, emissive lighting, sky background, progressive refinement.
 pub fn create() -> Scene {
     let mut materials = Vec::new();
     let mut objects = Vec::new();
@@ -118,7 +116,6 @@ pub fn create() -> Scene {
     ];
 
     Scene::new(
-        "materials_lighting",
         "Materials & Lighting Showcase",
         objects,
         materials,

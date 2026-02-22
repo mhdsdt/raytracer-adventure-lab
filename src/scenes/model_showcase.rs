@@ -8,9 +8,6 @@ use crate::core::mesh;
 use crate::core::scene::{CameraPreset, Scene};
 use crate::core::texture::Texture;
 
-/// Scene 6: Model Showcase
-/// Demonstrates OBJ mesh loading with smooth normals, showing the Utah teapot
-/// in multiple material variants alongside reference spheres.
 pub fn create() -> Scene {
     let mut materials = Vec::new();
     let mut objects = Vec::new();
@@ -130,7 +127,6 @@ pub fn create() -> Scene {
     ];
 
     let mut scene = Scene::new(
-        "model_showcase",
         "Model Showcase",
         objects,
         materials,

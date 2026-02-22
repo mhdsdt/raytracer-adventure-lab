@@ -1,6 +1,6 @@
-pub mod cli;
-pub mod gui;
-pub mod render_session;
-pub mod reset_policy;
-pub mod runtime_state;
-pub mod shell;
+pub(crate) mod cli;
+pub(crate) mod gui;
+pub(crate) mod render_session;
+pub(crate) mod reset_policy;
+pub(crate) mod runtime_state;
+pub(crate) mod shell;

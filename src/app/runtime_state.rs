@@ -1,7 +1,6 @@
 use crate::presets::dof_presets::DofPreset;
 use crate::presets::quality_profiles::QualityPreset;
 
-/// Mutable runtime preset state. Changes to any field require accumulation reset.
 #[derive(Debug, Clone)]
 pub struct RuntimeState {
     pub quality: QualityPreset,

@@ -8,7 +8,6 @@ use super::camera::Camera;
 use super::math::Color;
 use super::scene::Scene;
 
-/// Render configuration derived from quality profile.
 #[derive(Debug, Clone)]
 pub struct RenderProfile {
     pub max_bounces: u32,
@@ -17,11 +16,9 @@ pub struct RenderProfile {
 /// Minimum bounces before Russian roulette kicks in.
 const MIN_BOUNCES_BEFORE_RR: u32 = 3;
 
-/// Maximum per-sample radiance per channel. Clamps fireflies from bright
-/// HDR hotspots amplified through glass caustics and Russian roulette.
+/// Clamps fireflies from bright HDR hotspots amplified through glass caustics.
 const FIREFLY_CLAMP: f32 = 10.0;
 
-/// Render one full sample pass in parallel and merge into the accumulation buffer.
 pub fn render_sample_pass(
     scene: &Scene,
     camera: &Camera,
@@ -45,7 +42,8 @@ pub fn render_sample_pass(
                     y as u64 * 100_003 + sample_index as u64 * 1_000_000_007,
                 )
             } else {
-                ChaCha8Rng::from_rng(rand::thread_rng()).unwrap()
+                ChaCha8Rng::from_rng(rand::thread_rng())
+                    .unwrap_or_else(|_| ChaCha8Rng::seed_from_u64(y as u64))
             };
 
             for x in 0..width {
@@ -67,7 +65,6 @@ pub fn render_sample_pass(
     accumulation.increment_sample_count();
 }
 
-/// Clamp per-sample color to suppress firefly outliers.
 fn clamp_fireflies(color: Color) -> Color {
     Color::rgb(
         color.r().min(FIREFLY_CLAMP),
@@ -76,7 +73,6 @@ fn clamp_fireflies(color: Color) -> Color {
     )
 }
 
-/// Trace a single ray with Russian roulette path termination.
 fn trace_ray<R: Rng>(scene: &Scene, ray: &super::math::Ray, max_bounces: u32, rng: &mut R) -> Color {
     let mut current_ray = *ray;
     let mut accumulated_light = Color::BLACK;
@@ -96,9 +92,9 @@ fn trace_ray<R: Rng>(scene: &Scene, ray: &super::math::Ray, max_bounces: u32, rn
                 if bounce >= MIN_BOUNCES_BEFORE_RR {
                     let survival = throughput.r().max(throughput.g()).max(throughput.b()).clamp(0.05, 0.95);
                     if rng.gen::<f32>() > survival {
-                        break; // terminate path
+                        break;
                     }
-                    throughput = throughput / survival; // compensate for termination probability
+                    throughput = throughput / survival;
                 }
 
                 current_ray = scatter.scattered_ray;
@@ -106,7 +102,6 @@ fn trace_ray<R: Rng>(scene: &Scene, ray: &super::math::Ray, max_bounces: u32, rn
                 break;
             }
         } else {
-            // Sky / environment map contribution
             accumulated_light += throughput * scene.sample_environment(&current_ray);
             break;
         }

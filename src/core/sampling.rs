@@ -2,7 +2,7 @@ use rand::Rng;
 
 use super::math::Vec3;
 
-/// Generate a random unit vector in the hemisphere aligned with `normal`.
+/// Random unit vector in the hemisphere aligned with `normal`.
 pub fn random_hemisphere_direction<R: Rng>(normal: Vec3, rng: &mut R) -> Vec3 {
     let dir = random_unit_vector(rng);
     if dir.dot(normal) > 0.0 {
@@ -12,7 +12,6 @@ pub fn random_hemisphere_direction<R: Rng>(normal: Vec3, rng: &mut R) -> Vec3 {
     }
 }
 
-/// Generate a random point on the unit sphere (uniform distribution).
 fn random_unit_vector<R: Rng>(rng: &mut R) -> Vec3 {
     loop {
         let v = Vec3::new(

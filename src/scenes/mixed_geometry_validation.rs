@@ -4,8 +4,6 @@ use crate::core::math::{Color, Vec3};
 use crate::core::scene::{CameraPreset, Scene};
 use crate::core::texture::Texture;
 
-/// Scene 2: Mixed Geometry Validation
-/// Proves triangle support with clearly visible triangles alongside spheres.
 pub fn create() -> Scene {
     let mut materials = Vec::new();
     let mut objects = Vec::new();
@@ -136,7 +134,6 @@ pub fn create() -> Scene {
     ];
 
     Scene::new(
-        "mixed_geometry",
         "Mixed Geometry Validation",
         objects,
         materials,

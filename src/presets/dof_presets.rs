@@ -14,7 +14,6 @@ impl DofPreset {
         }
     }
 
-    /// Returns the aperture radius for this DOF preset.
     pub fn aperture_radius(self) -> f32 {
         match self {
             DofPreset::Off => 0.0,

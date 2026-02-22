@@ -1,6 +1,5 @@
 use super::math::{Ray, Vec3};
 
-/// Axis-Aligned Bounding Box.
 #[derive(Debug, Clone, Copy)]
 pub struct Aabb {
     pub min: Vec3,
@@ -12,7 +11,6 @@ impl Aabb {
         Aabb { min, max }
     }
 
-    /// Build an AABB enclosing a set of points.
     pub fn from_points(points: &[Vec3]) -> Self {
         let mut min = Vec3::new(f32::MAX, f32::MAX, f32::MAX);
         let mut max = Vec3::new(f32::MIN, f32::MIN, f32::MIN);
@@ -27,7 +25,6 @@ impl Aabb {
         Aabb { min, max }
     }
 
-    /// Merge two AABBs into one that encloses both.
     pub fn merge(a: &Aabb, b: &Aabb) -> Aabb {
         Aabb {
             min: Vec3::new(a.min.x.min(b.min.x), a.min.y.min(b.min.y), a.min.z.min(b.min.z)),
@@ -35,19 +32,16 @@ impl Aabb {
         }
     }
 
-    /// Centroid of the AABB.
     pub fn centroid(&self) -> Vec3 {
         (self.min + self.max) * 0.5
     }
 
-    /// Surface area of the AABB (for SAH cost evaluation).
     pub fn surface_area(&self) -> f32 {
         let extent = self.max - self.min;
         2.0 * (extent.x * extent.y + extent.y * extent.z + extent.z * extent.x)
     }
 
-    /// Fast ray-AABB intersection test (slab method).
-    /// Returns true if the ray hits the box within [t_min, t_max].
+    /// Slab method ray-AABB intersection.
     pub fn hit(&self, ray: &Ray, t_min: f32, t_max: f32) -> bool {
         let mut tmin = t_min;
         let mut tmax = t_max;

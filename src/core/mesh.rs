@@ -1,9 +1,6 @@
 use super::geometry::{SceneObject, Triangle};
 use super::math::Vec3;
 
-/// Load an OBJ file and return triangles as scene objects.
-/// Applies uniform `scale` and `translation` to all vertices.
-/// All triangles are assigned the given `material_index`.
 pub fn load_obj(
     path: &str,
     material_index: usize,

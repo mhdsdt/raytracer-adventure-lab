@@ -24,11 +24,6 @@ impl QualityPreset {
         }
     }
 
-    #[allow(dead_code)]
-    pub fn all() -> &'static [QualityPreset] {
-        &[QualityPreset::Draft, QualityPreset::Preview, QualityPreset::Quality]
-    }
-
     pub fn next(self) -> QualityPreset {
         match self {
             QualityPreset::Draft => QualityPreset::Preview,

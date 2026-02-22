@@ -4,9 +4,6 @@ use crate::core::math::{Color, Vec3};
 use crate::core::scene::{CameraPreset, Scene};
 use crate::core::texture::Texture;
 
-/// Scene 3: Camera and DOF Study (Deterministic Benchmark)
-/// Proves camera preset switching, DOF preset behavior, and deterministic quality comparisons.
-/// Objects at varying depths make DOF effect clearly visible.
 pub fn create() -> Scene {
     let mut materials = Vec::new();
     let mut objects = Vec::new();
@@ -136,7 +133,6 @@ pub fn create() -> Scene {
     ];
 
     Scene::new(
-        "camera_dof_study",
         "Camera & DOF Study",
         objects,
         materials,

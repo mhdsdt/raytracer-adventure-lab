@@ -5,7 +5,6 @@ use super::math::Ray;
 const SAH_NUM_BINS: usize = 12;
 const MAX_LEAF_SIZE: usize = 4;
 
-/// A BVH node built with Surface Area Heuristic (SAH).
 pub enum BvhNode {
     Leaf {
         indices: Vec<usize>,
@@ -19,7 +18,6 @@ pub enum BvhNode {
 }
 
 impl BvhNode {
-    /// Build a BVH from scene objects using binned SAH.
     pub fn build(objects: &[SceneObject], indices: &mut [usize]) -> Self {
         let n = indices.len();
 
@@ -70,7 +68,6 @@ impl BvhNode {
         }
     }
 
-    /// Traverse the BVH and find the closest intersection.
     pub fn hit(
         &self,
         ray: &Ray,

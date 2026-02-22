@@ -2,7 +2,6 @@ use rand::Rng;
 
 use super::math::{Ray, Vec3};
 
-/// Camera definition with position, orientation, FOV, and optional depth of field.
 #[derive(Debug, Clone)]
 pub struct Camera {
     pub position: Vec3,
@@ -11,14 +10,14 @@ pub struct Camera {
     pub up: Vec3,
     pub fov_radians: f32,
     pub aspect_ratio: f32,
-    /// Distance to the focus plane (for DOF). Objects at this distance are sharp.
+    /// Objects at this distance are sharp (DOF).
     pub focus_distance: f32,
-    /// Aperture radius. 0 = pinhole (no DOF blur).
+    /// 0 = pinhole (no DOF blur).
     pub aperture_radius: f32,
 }
 
 impl Camera {
-    /// Create a camera looking from `position` toward `target`, with vertical FOV in degrees.
+    /// `vfov_degrees` is vertical FOV in degrees.
     pub fn look_at(
         position: Vec3,
         target: Vec3,
@@ -44,8 +43,8 @@ impl Camera {
         }
     }
 
-    /// Generate a ray for pixel (px, py) within image of given dimensions.
-    /// `jitter_x` and `jitter_y` are sub-pixel offsets in [0, 1) for anti-aliasing.
+    /// `jitter_x`/`jitter_y` are sub-pixel offsets in [0, 1) for anti-aliasing.
+    #[allow(clippy::too_many_arguments)]
     pub fn get_ray<R: Rng>(
         &self,
         px: u32,
@@ -66,7 +65,6 @@ impl Camera {
         let ray_dir = (self.forward + self.right * u + self.up * v).normalized();
 
         if self.aperture_radius <= 0.0 {
-            // Pinhole camera — no DOF
             Ray::new(self.position, ray_dir)
         } else {
             // Thin lens DOF: offset origin on the lens disk

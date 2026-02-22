@@ -7,9 +7,6 @@ use crate::core::math::{Color, Vec3};
 use crate::core::scene::{CameraPreset, Scene};
 use crate::core::texture::Texture;
 
-/// Scene 5: Glass Showcase
-/// Demonstrates glass/dielectric materials with refraction, Fresnel, colored glass,
-/// checker ground, and HDR environment map lighting.
 pub fn create() -> Scene {
     let mut materials = Vec::new();
     let mut objects = Vec::new();
@@ -139,7 +136,6 @@ pub fn create() -> Scene {
     ];
 
     let mut scene = Scene::new(
-        "glass_showcase",
         "Glass Showcase",
         objects,
         materials,

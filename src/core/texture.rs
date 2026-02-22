@@ -1,6 +1,5 @@
 use super::math::{Color, Vec3};
 
-/// Procedural or constant texture evaluated at a world-space point.
 #[derive(Debug, Clone)]
 pub enum Texture {
     Solid { color: Color },
@@ -24,7 +23,6 @@ impl Texture {
         }
     }
 
-    /// Evaluate the texture at a world-space hit point.
     pub fn evaluate(&self, point: Vec3) -> Color {
         match self {
             Texture::Solid { color } => *color,

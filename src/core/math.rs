@@ -109,7 +109,6 @@ impl Mul<Vec3> for f32 {
     }
 }
 
-/// Component-wise multiplication
 impl Mul<Vec3> for Vec3 {
     type Output = Vec3;
     fn mul(self, rhs: Vec3) -> Vec3 {

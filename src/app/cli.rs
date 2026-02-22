@@ -1,9 +1,8 @@
 use clap::Parser;
 
-/// Phase 1 Ray Tracer — Progressive Preview App
 #[derive(Parser, Debug)]
 #[command(name = "raytracer-adventure-lab")]
-#[command(about = "Phase 1+ progressive ray tracing preview")]
+#[command(about = "Progressive ray tracing with interactive GUI")]
 pub struct CliArgs {
     /// Scene to render (default: materials_lighting)
     #[arg(short, long, default_value = "materials_lighting")]
@@ -34,7 +33,6 @@ pub struct CliArgs {
     pub samples: u32,
 }
 
-/// Validated launch configuration derived from CLI args.
 pub struct LaunchConfig {
     pub scene_id: String,
     pub deterministic: bool,

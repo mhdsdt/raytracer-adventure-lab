@@ -5,7 +5,8 @@ use super::math::{Color, Ray, Vec3};
 use super::sampling;
 use super::texture::Texture;
 
-/// Material types supported through Phase 3.
+const RAY_ORIGIN_BIAS: f32 = 1e-4;
+
 #[derive(Debug, Clone)]
 pub enum Material {
     Diffuse {
@@ -51,7 +52,7 @@ impl Material {
             Material::Diffuse { albedo } => {
                 let scatter_dir = sampling::random_hemisphere_direction(hit.normal, rng);
                 Some(ScatterResult {
-                    scattered_ray: Ray::new(hit.point + hit.normal * 1e-4, scatter_dir),
+                    scattered_ray: Ray::new(hit.point + hit.normal * RAY_ORIGIN_BIAS, scatter_dir),
                     attenuation: albedo.evaluate(hit.point),
                 })
             }
@@ -59,7 +60,7 @@ impl Material {
                 let reflected = ray.direction.normalized().reflect(hit.normal);
                 if reflected.dot(hit.normal) > 0.0 {
                     Some(ScatterResult {
-                        scattered_ray: Ray::new(hit.point + hit.normal * 1e-4, reflected),
+                        scattered_ray: Ray::new(hit.point + hit.normal * RAY_ORIGIN_BIAS, reflected),
                         attenuation: albedo.evaluate(hit.point),
                     })
                 } else {
@@ -75,12 +76,12 @@ impl Material {
                 let scatter_dir = Vec3::lerp(reflected, diffuse_dir, *roughness).normalized();
                 if scatter_dir.dot(hit.normal) > 0.0 {
                     Some(ScatterResult {
-                        scattered_ray: Ray::new(hit.point + hit.normal * 1e-4, scatter_dir),
+                        scattered_ray: Ray::new(hit.point + hit.normal * RAY_ORIGIN_BIAS, scatter_dir),
                         attenuation: albedo.evaluate(hit.point),
                     })
                 } else {
                     Some(ScatterResult {
-                        scattered_ray: Ray::new(hit.point + hit.normal * 1e-4, diffuse_dir),
+                        scattered_ray: Ray::new(hit.point + hit.normal * RAY_ORIGIN_BIAS, diffuse_dir),
                         attenuation: albedo.evaluate(hit.point),
                     })
                 }
@@ -125,9 +126,9 @@ fn scatter_dielectric<R: Rng>(
 
     // Bias the origin slightly along the direction to avoid self-intersection
     let bias = if direction.dot(hit.normal) > 0.0 {
-        hit.normal * 1e-4
+        hit.normal * RAY_ORIGIN_BIAS
     } else {
-        -hit.normal * 1e-4
+        -hit.normal * RAY_ORIGIN_BIAS
     };
 
     Some(ScatterResult {

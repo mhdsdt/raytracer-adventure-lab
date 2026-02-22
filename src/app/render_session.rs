@@ -89,13 +89,10 @@ impl RenderSession {
         self.update_display();
     }
 
-    /// Re-tonemap and refresh the display buffer without clearing accumulation.
-    /// Used when exposure changes.
     pub fn refresh_display(&mut self) {
         self.update_display();
     }
 
-    /// Clear accumulation and restart rendering from scratch.
     pub fn force_reset(&mut self) {
         self.accumulation.clear();
         self.start_time = Instant::now();
@@ -109,10 +106,10 @@ impl RenderSession {
             .par_chunks_mut(width as usize)
             .enumerate()
             .for_each(|(y, row)| {
-                for x in 0..width as usize {
+                for (x, pixel) in row.iter_mut().enumerate() {
                     let color = acc.get_averaged_color(x as u32, y as u32);
                     let tonemapped = tonemapping::tonemap_reinhard(color, exposure);
-                    row[x] = tonemapped.to_pixel();
+                    *pixel = tonemapped.to_pixel();
                 }
             });
     }

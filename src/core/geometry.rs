@@ -1,9 +1,9 @@
 use super::aabb::Aabb;
 use super::math::{Ray, Vec3};
 
-/// Result of a ray-geometry intersection.
+const TRIANGLE_EPSILON: f32 = 1e-7;
+
 #[derive(Debug, Clone, Copy)]
-#[allow(dead_code)]
 pub struct HitRecord {
     pub point: Vec3,
     pub normal: Vec3,
@@ -13,7 +13,6 @@ pub struct HitRecord {
 }
 
 impl HitRecord {
-    /// Ensure normal always points against the incoming ray.
     pub fn with_face_normal(t: f32, point: Vec3, outward_normal: Vec3, ray: &Ray, material_index: usize) -> Self {
         let front_face = ray.direction.dot(outward_normal) < 0.0;
         let normal = if front_face {
@@ -129,14 +128,13 @@ impl Triangle {
         Aabb::from_points(&[self.v0, self.v1, self.v2])
     }
 
-    /// Möller–Trumbore intersection with optional smooth normal interpolation.
     pub fn hit(&self, ray: &Ray, t_min: f32, t_max: f32) -> Option<HitRecord> {
         let edge1 = self.v1 - self.v0;
         let edge2 = self.v2 - self.v0;
         let h = ray.direction.cross(edge2);
         let a = edge1.dot(h);
 
-        if a.abs() < 1e-7 {
+        if a.abs() < TRIANGLE_EPSILON {
             return None;
         }
 
@@ -160,7 +158,6 @@ impl Triangle {
 
         let point = ray.at(t);
 
-        // Compute normal: interpolate vertex normals if available, else use face normal
         let outward_normal = if let Some([n0, n1, n2]) = self.normals {
             let w = 1.0 - u - v;
             (n0 * w + n1 * u + n2 * v).normalized()
@@ -178,7 +175,6 @@ impl Triangle {
     }
 }
 
-/// A scene object that can be hit by a ray.
 #[derive(Debug, Clone)]
 pub enum SceneObject {
     Sphere(Sphere),

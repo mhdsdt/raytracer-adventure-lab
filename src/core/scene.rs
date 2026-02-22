@@ -6,10 +6,7 @@ use super::geometry::{HitRecord, SceneObject};
 use super::material::Material;
 use super::math::{Color, Ray, Vec3};
 
-/// A complete scene: objects, materials, BVH, environment, and metadata.
-#[allow(dead_code)]
 pub struct Scene {
-    pub id: &'static str,
     pub name: &'static str,
     pub objects: Vec<SceneObject>,
     pub materials: Vec<Material>,
@@ -30,7 +27,6 @@ pub struct CameraPreset {
 
 impl Scene {
     pub fn new(
-        id: &'static str,
         name: &'static str,
         objects: Vec<SceneObject>,
         materials: Vec<Material>,
@@ -39,7 +35,6 @@ impl Scene {
         let mut indices: Vec<usize> = (0..objects.len()).collect();
         let bvh = BvhNode::build(&objects, &mut indices);
         Scene {
-            id,
             name,
             objects,
             materials,
@@ -50,13 +45,11 @@ impl Scene {
         }
     }
 
-    /// Set the HDR environment map for this scene.
     pub fn with_env_map(mut self, env_map: Arc<EnvironmentMap>) -> Self {
         self.env_map = Some(env_map);
         self
     }
 
-    /// Set the exposure for tonemapping.
     pub fn with_exposure(mut self, exposure: f32) -> Self {
         self.exposure = exposure;
         self
@@ -70,7 +63,6 @@ impl Scene {
         self.bvh.hit(ray, t_min, t_max, &self.objects)
     }
 
-    /// Sample the environment: use HDR map if available, otherwise gradient sky.
     pub fn sample_environment(&self, ray: &Ray) -> Color {
         if let Some(ref env_map) = self.env_map {
             env_map.sample(ray.direction)
@@ -80,7 +72,6 @@ impl Scene {
     }
 }
 
-/// Simple gradient sky fallback. Blue to white based on ray direction Y.
 fn gradient_sky(ray: &Ray) -> Color {
     let unit_dir = ray.direction.normalized();
     let t = 0.5 * (unit_dir.y + 1.0);

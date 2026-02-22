@@ -8,8 +8,6 @@ use crate::core::math::{Color, Vec3};
 use crate::core::scene::{CameraPreset, Scene};
 use crate::core::texture::Texture;
 
-/// Scene 4: Stress Test (200+ objects)
-/// Procedurally generated scene to benchmark BVH acceleration.
 pub fn create() -> Scene {
     let mut rng = ChaCha8Rng::seed_from_u64(12345);
     let mut materials = Vec::new();
@@ -172,7 +170,6 @@ pub fn create() -> Scene {
     ];
 
     Scene::new(
-        "stress_test",
         "Stress Test (200+ objects)",
         objects,
         materials,

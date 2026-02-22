@@ -105,7 +105,6 @@ impl RayTracerApp {
     }
 
     fn draw_side_panel(&mut self, ctx: &egui::Context) {
-        // Extract values to avoid borrow conflicts in the closure
         let mut scene_index = self.scene_index;
         let scene_names: Vec<&str> = self.scene_entries.iter().map(|e| e.name).collect();
 
@@ -134,7 +133,6 @@ impl RayTracerApp {
             .exact_width(260.0)
             .show(ctx, |ui| {
                 egui::ScrollArea::vertical().show(ui, |ui| {
-                    // -- Scene --
                     ui.heading("Scene");
                     egui::ComboBox::from_id_salt("scene")
                         .selected_text(scene_names[scene_index])
@@ -147,7 +145,6 @@ impl RayTracerApp {
 
                     ui.add_space(12.0);
 
-                    // -- Camera --
                     ui.heading("Camera");
                     egui::ComboBox::from_id_salt("camera")
                         .selected_text(camera_names[camera_index])
@@ -160,7 +157,6 @@ impl RayTracerApp {
 
                     ui.add_space(12.0);
 
-                    // -- Rendering --
                     ui.heading("Rendering");
                     ui.add_space(4.0);
 
@@ -206,7 +202,6 @@ impl RayTracerApp {
                     ui.add_space(12.0);
                     ui.separator();
 
-                    // -- Stats --
                     ui.heading("Stats");
                     ui.add_space(4.0);
                     egui::Grid::new("stats_grid").show(ui, |ui| {
@@ -234,7 +229,6 @@ impl RayTracerApp {
                 });
             });
 
-        // Apply state changes
         if scene_index != self.scene_index {
             self.scene_index = scene_index;
             self.switch_scene();
@@ -245,7 +239,6 @@ impl RayTracerApp {
         self.session.state.dof = dof;
         self.session.deterministic = deterministic;
 
-        // Exposure change: re-tonemap without accumulation reset
         if (exposure - self.session.scene.exposure).abs() > f32::EPSILON {
             self.session.scene.exposure = exposure;
             self.session.refresh_display();
@@ -259,21 +252,15 @@ impl RayTracerApp {
 
 impl eframe::App for RayTracerApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        // Handle keyboard shortcuts
         self.handle_keyboard(ctx);
 
-        // Render one progressive sample
         let sample_start = Instant::now();
         self.session.render_step();
         self.last_sample_ms = sample_start.elapsed().as_secs_f32() * 1000.0;
 
-        // Upload rendered pixels to GPU texture
         self.upload_texture(ctx);
-
-        // Draw side panel (must come before CentralPanel)
         self.draw_side_panel(ctx);
 
-        // Draw viewport with rendered image
         egui::CentralPanel::default().show(ctx, |ui| {
             if let Some(ref texture) = self.texture {
                 let available = ui.available_size();
@@ -286,7 +273,6 @@ impl eframe::App for RayTracerApp {
                     egui::vec2(available.x, available.x / tex_aspect)
                 };
 
-                // Center the image
                 let offset = (available - display_size) / 2.0;
                 ui.add_space(offset.y.max(0.0));
                 ui.horizontal(|ui| {
@@ -299,19 +285,16 @@ impl eframe::App for RayTracerApp {
             }
         });
 
-        // Continuous repaint for progressive rendering
         ctx.request_repaint();
     }
 }
 
-/// Launch the interactive windowed GUI.
 pub fn run_windowed(
     session: RenderSession,
     scene_id: &str,
     width: u32,
     height: u32,
 ) -> anyhow::Result<()> {
-    // Build scene entry list for the dropdown (lightweight, no scene creation)
     let scene_entries: Vec<SceneEntry> = catalog::scene_entries()
         .into_iter()
         .map(|(id, name)| SceneEntry { id, name })
@@ -325,8 +308,8 @@ pub fn run_windowed(
         viewport: egui::ViewportBuilder::default()
             .with_title(format!("Ray Tracer — {}", session.scene.name))
             .with_inner_size([
-                width as f32 + 280.0, // extra space for panel
-                height as f32 + 40.0, // small vertical padding
+                width as f32 + 280.0,
+                height as f32 + 40.0,
             ]),
         centered: true,
         ..Default::default()
