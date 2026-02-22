@@ -8,6 +8,7 @@ minifb = "0.27"
 clap = { version = "4", features = ["derive"] }
 rand = "0.8"
 rand_chacha = "0.3"
+rayon = "1"
 anyhow = "1"
 
 [profile.release]

@@ -20,6 +20,10 @@ pub struct CliArgs {
     /// Use development resolution (960x540) instead of 1280x720
     #[arg(long, default_value_t = false)]
     pub dev_resolution: bool,
+
+    /// Headless benchmark: render N samples and print timing, then exit
+    #[arg(long)]
+    pub benchmark: Option<u32>,
 }
 
 /// Validated launch configuration derived from CLI args.
@@ -29,6 +33,7 @@ pub struct LaunchConfig {
     pub initial_quality: crate::presets::quality_profiles::QualityPreset,
     pub width: u32,
     pub height: u32,
+    pub benchmark: Option<u32>,
 }
 
 impl LaunchConfig {
@@ -69,6 +74,7 @@ impl LaunchConfig {
             initial_quality,
             width,
             height,
+            benchmark: args.benchmark,
         })
     }
 

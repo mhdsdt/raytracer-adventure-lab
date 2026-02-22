@@ -1,40 +1,62 @@
 use rand::Rng;
+use rand::SeedableRng;
+use rand_chacha::ChaCha8Rng;
+use rayon::prelude::*;
 
+use super::accumulation::AccumulationBuffer;
 use super::camera::Camera;
 use super::math::{Color, Vec3};
 use super::scene::Scene;
-use super::accumulation::AccumulationBuffer;
 
-/// Render configuration derived from quality profile + DOF preset.
+/// Render configuration derived from quality profile.
 #[derive(Debug, Clone)]
 pub struct RenderProfile {
     pub max_bounces: u32,
 }
 
-/// Render a chunk of rows [y_start, y_end) for one sample into the accumulation buffer.
-/// Returns true if this was the last chunk of the current sample pass.
-pub fn render_row_chunk<R: Rng>(
+/// Render one full sample pass in parallel and merge into the accumulation buffer.
+/// Each row is rendered on a separate thread with its own RNG.
+pub fn render_sample_pass(
     scene: &Scene,
     camera: &Camera,
     profile: &RenderProfile,
     accumulation: &mut AccumulationBuffer,
-    rng: &mut R,
-    y_start: u32,
-    y_end: u32,
+    sample_index: u32,
+    deterministic: bool,
 ) {
     let width = accumulation.width;
     let height = accumulation.height;
+    let max_bounces = profile.max_bounces;
 
-    for y in y_start..y_end.min(height) {
+    // Flat buffer: each thread writes to its own row slice — no contention.
+    let mut pixel_colors = vec![Color::BLACK; (width * height) as usize];
+
+    pixel_colors
+        .par_chunks_mut(width as usize)
+        .enumerate()
+        .for_each(|(y, row)| {
+            let mut rng = if deterministic {
+                ChaCha8Rng::seed_from_u64(y as u64 * 100_003 + sample_index as u64 * 1_000_000_007)
+            } else {
+                ChaCha8Rng::from_rng(rand::thread_rng()).unwrap()
+            };
+
+            for x in 0..width {
+                let jitter_x: f32 = rng.gen();
+                let jitter_y: f32 = rng.gen();
+                let ray = camera.get_ray(x, y as u32, width, height, jitter_x, jitter_y, &mut rng);
+                row[x as usize] = trace_ray(scene, &ray, max_bounces, &mut rng);
+            }
+        });
+
+    // Merge into accumulation buffer (single-threaded — fast memcpy-level work)
+    for y in 0..height {
         for x in 0..width {
-            let jitter_x: f32 = rng.gen();
-            let jitter_y: f32 = rng.gen();
-
-            let ray = camera.get_ray(x, y, width, height, jitter_x, jitter_y, rng);
-            let color = trace_ray(scene, &ray, profile.max_bounces, rng);
-            accumulation.add_sample(x, y, color);
+            let idx = (y * width + x) as usize;
+            accumulation.add_sample(x, y, pixel_colors[idx]);
         }
     }
+    accumulation.increment_sample_count();
 }
 
 /// Trace a single ray through the scene, accumulating color through bounces.
@@ -47,20 +69,16 @@ fn trace_ray<R: Rng>(scene: &Scene, ray: &super::math::Ray, max_bounces: u32, rn
         if let Some(hit) = scene.hit(&current_ray, 0.001, f32::MAX) {
             let material = &scene.materials[hit.material_index];
 
-            // Add emitted light
             let emitted = material.emitted();
             accumulated_light += throughput * emitted;
 
-            // Scatter
             if let Some(scatter) = material.scatter(&current_ray, &hit, rng) {
                 throughput = throughput * scatter.attenuation;
                 current_ray = scatter.scattered_ray;
             } else {
-                // Ray absorbed (or emissive-only material)
                 break;
             }
         } else {
-            // Sky/background contribution
             accumulated_light += throughput * sky_color(&current_ray);
             break;
         }
@@ -69,11 +87,9 @@ fn trace_ray<R: Rng>(scene: &Scene, ray: &super::math::Ray, max_bounces: u32, rn
     accumulated_light
 }
 
-/// Simple gradient sky background. Blue to white based on ray direction Y.
+/// Simple gradient sky. Blue to white based on ray Y direction.
 fn sky_color(ray: &super::math::Ray) -> Color {
     let unit_dir = ray.direction.normalized();
     let t = 0.5 * (unit_dir.y + 1.0);
-    let sky_blue = Color::rgb(0.5, 0.7, 1.0);
-    let white = Color::WHITE;
-    Vec3::lerp(white, sky_blue, t)
+    Vec3::lerp(Color::WHITE, Color::rgb(0.5, 0.7, 1.0), t)
 }

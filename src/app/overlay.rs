@@ -28,7 +28,7 @@ impl Overlay {
             format!("Quality: {}", session.state.quality.name()),
             format!("DOF: {}", session.state.dof.name()),
             format!("Deterministic: {}", if session.deterministic { "ON" } else { "OFF" }),
-            format!("Samples: {}", session.sample_count()),
+            format!("Samples: {} ({:.1} spp/s)", session.sample_count(), session.samples_per_second()),
             String::new(),
             "Q=Quality  C=Camera  D=DOF  Esc=Quit".to_string(),
         ]
