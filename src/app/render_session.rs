@@ -89,6 +89,18 @@ impl RenderSession {
         self.update_display();
     }
 
+    /// Re-tonemap and refresh the display buffer without clearing accumulation.
+    /// Used when exposure changes.
+    pub fn refresh_display(&mut self) {
+        self.update_display();
+    }
+
+    /// Clear accumulation and restart rendering from scratch.
+    pub fn force_reset(&mut self) {
+        self.accumulation.clear();
+        self.start_time = Instant::now();
+    }
+
     fn update_display(&mut self) {
         let width = self.display.width;
         let acc = &self.accumulation;
@@ -116,14 +128,6 @@ impl RenderSession {
         } else {
             0.0
         }
-    }
-
-    pub fn current_camera_name(&self) -> &str {
-        self.scene.camera_presets[self.state.camera_preset_index].name
-    }
-
-    pub fn camera_preset_count(&self) -> usize {
-        self.scene.camera_presets.len()
     }
 
     pub fn cycle_quality(&mut self) {
