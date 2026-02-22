@@ -3,7 +3,7 @@ use clap::Parser;
 /// Phase 1 Ray Tracer — Progressive Preview App
 #[derive(Parser, Debug)]
 #[command(name = "raytracer-adventure-lab")]
-#[command(about = "Phase 1 progressive ray tracing preview")]
+#[command(about = "Phase 1+ progressive ray tracing preview")]
 pub struct CliArgs {
     /// Scene to render (default: materials_lighting)
     #[arg(short, long, default_value = "materials_lighting")]
@@ -24,6 +24,14 @@ pub struct CliArgs {
     /// Headless benchmark: render N samples and print timing, then exit
     #[arg(long)]
     pub benchmark: Option<u32>,
+
+    /// Export render to PNG (headless, no window). Requires --samples.
+    #[arg(long)]
+    pub export_png: Option<String>,
+
+    /// Number of samples for headless export (default: 64)
+    #[arg(long, default_value_t = 64)]
+    pub samples: u32,
 }
 
 /// Validated launch configuration derived from CLI args.
@@ -34,6 +42,8 @@ pub struct LaunchConfig {
     pub width: u32,
     pub height: u32,
     pub benchmark: Option<u32>,
+    pub export_png: Option<String>,
+    pub samples: u32,
 }
 
 impl LaunchConfig {
@@ -41,7 +51,6 @@ impl LaunchConfig {
         use crate::presets::quality_profiles::QualityPreset;
         use crate::scenes::catalog;
 
-        // Validate scene
         let scene_ids = catalog::scene_ids();
         if !scene_ids.contains(&args.scene.as_str()) {
             anyhow::bail!(
@@ -51,7 +60,6 @@ impl LaunchConfig {
             );
         }
 
-        // Parse quality preset
         let initial_quality = match args.quality.to_lowercase().as_str() {
             "draft" => QualityPreset::Draft,
             "preview" => QualityPreset::Preview,
@@ -75,15 +83,21 @@ impl LaunchConfig {
             width,
             height,
             benchmark: args.benchmark,
+            export_png: args.export_png,
+            samples: args.samples,
         })
     }
 
-    pub fn print_startup_summary(&self) {
-        println!("=== Ray Tracer Phase 1 ===");
+    pub fn print_startup_summary(&self, object_count: usize) {
+        println!("=== Ray Tracer ===");
         println!("Scene:         {}", self.scene_id);
+        println!("Objects:       {}", object_count);
         println!("Resolution:    {}x{}", self.width, self.height);
         println!("Quality:       {}", self.initial_quality.name());
         println!("Deterministic: {}", if self.deterministic { "ON" } else { "OFF" });
-        println!("========================");
+        if let Some(ref path) = self.export_png {
+            println!("Export:        {} ({} samples)", path, self.samples);
+        }
+        println!("==================");
     }
 }

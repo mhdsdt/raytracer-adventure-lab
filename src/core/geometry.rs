@@ -1,3 +1,4 @@
+use super::aabb::Aabb;
 use super::math::{Ray, Vec3};
 
 /// Result of a ray-geometry intersection.
@@ -44,6 +45,11 @@ impl Sphere {
             radius,
             material_index,
         }
+    }
+
+    pub fn aabb(&self) -> Aabb {
+        let r = Vec3::new(self.radius, self.radius, self.radius);
+        Aabb::new(self.center - r, self.center + r)
     }
 
     pub fn hit(&self, ray: &Ray, t_min: f32, t_max: f32) -> Option<HitRecord> {
@@ -98,6 +104,10 @@ impl Triangle {
         }
     }
 
+    pub fn aabb(&self) -> Aabb {
+        Aabb::from_points(&[self.v0, self.v1, self.v2])
+    }
+
     /// Möller–Trumbore intersection
     pub fn hit(&self, ray: &Ray, t_min: f32, t_max: f32) -> Option<HitRecord> {
         let edge1 = self.v1 - self.v0;
@@ -147,6 +157,13 @@ pub enum SceneObject {
 }
 
 impl SceneObject {
+    pub fn aabb(&self) -> Aabb {
+        match self {
+            SceneObject::Sphere(s) => s.aabb(),
+            SceneObject::Triangle(t) => t.aabb(),
+        }
+    }
+
     pub fn hit(&self, ray: &Ray, t_min: f32, t_max: f32) -> Option<HitRecord> {
         match self {
             SceneObject::Sphere(s) => s.hit(ray, t_min, t_max),

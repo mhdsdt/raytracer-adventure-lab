@@ -134,11 +134,11 @@ pub fn create() -> Scene {
         },
     ];
 
-    Scene {
-        id: "camera_dof_study",
-        name: "Camera & DOF Study",
+    Scene::new(
+        "camera_dof_study",
+        "Camera & DOF Study",
         objects,
         materials,
         camera_presets,
-    }
+    )
 }

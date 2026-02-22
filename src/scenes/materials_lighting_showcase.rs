@@ -116,11 +116,11 @@ pub fn create() -> Scene {
         },
     ];
 
-    Scene {
-        id: "materials_lighting",
-        name: "Materials & Lighting Showcase",
+    Scene::new(
+        "materials_lighting",
+        "Materials & Lighting Showcase",
         objects,
         materials,
         camera_presets,
-    }
+    )
 }

@@ -11,6 +11,6 @@ use app::shell;
 fn main() -> anyhow::Result<()> {
     let args = CliArgs::parse();
     let config = LaunchConfig::from_args(args)?;
-    config.print_startup_summary();
+    // Startup summary is printed inside shell::run() after scene is loaded
     shell::run(config)
 }

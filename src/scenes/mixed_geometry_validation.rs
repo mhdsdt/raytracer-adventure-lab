@@ -116,11 +116,11 @@ pub fn create() -> Scene {
         },
     ];
 
-    Scene {
-        id: "mixed_geometry",
-        name: "Mixed Geometry Validation",
+    Scene::new(
+        "mixed_geometry",
+        "Mixed Geometry Validation",
         objects,
         materials,
         camera_presets,
-    }
+    )
 }

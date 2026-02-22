@@ -5,21 +5,23 @@ use super::render_session::RenderSession;
 pub struct Overlay;
 
 impl Overlay {
-    /// Render overlay text onto the display pixel buffer.
-    pub fn render(session: &RenderSession, pixels: &mut [u32], width: u32) {
-        let lines = Self::build_lines(session);
+    /// Render overlay text in-place onto the session's display pixel buffer.
+    /// `last_sample_ms` is the time for the most recent sample pass.
+    pub fn render(session: &mut RenderSession, last_sample_ms: f32) {
+        let width = session.display.width;
+        let lines = Self::build_lines(session, last_sample_ms);
         let x_start = 8;
         let mut y_pos = 8;
 
         for line in &lines {
-            Self::draw_string(pixels, width, x_start, y_pos, line);
+            Self::draw_string(&mut session.display.pixels, width, x_start, y_pos, line);
             y_pos += 10;
         }
     }
 
-    fn build_lines(session: &RenderSession) -> Vec<String> {
+    fn build_lines(session: &RenderSession, last_sample_ms: f32) -> Vec<String> {
         vec![
-            format!("Scene: {}", session.scene.name),
+            format!("Scene: {} ({} objects)", session.scene.name, session.scene.object_count()),
             format!("Camera: {} ({}/{})",
                 session.current_camera_name(),
                 session.state.camera_preset_index + 1,
@@ -28,7 +30,11 @@ impl Overlay {
             format!("Quality: {}", session.state.quality.name()),
             format!("DOF: {}", session.state.dof.name()),
             format!("Deterministic: {}", if session.deterministic { "ON" } else { "OFF" }),
-            format!("Samples: {} ({:.1} spp/s)", session.sample_count(), session.samples_per_second()),
+            format!("Samples: {} ({:.1} spp/s) {:.1}ms/sample",
+                session.sample_count(),
+                session.samples_per_second(),
+                last_sample_ms,
+            ),
             String::new(),
             "Q=Quality  C=Camera  D=DOF  Esc=Quit".to_string(),
         ]
