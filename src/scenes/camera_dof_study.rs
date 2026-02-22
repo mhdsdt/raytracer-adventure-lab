@@ -2,6 +2,7 @@ use crate::core::geometry::{SceneObject, Sphere};
 use crate::core::material::Material;
 use crate::core::math::{Color, Vec3};
 use crate::core::scene::{CameraPreset, Scene};
+use crate::core::texture::Texture;
 
 /// Scene 3: Camera and DOF Study (Deterministic Benchmark)
 /// Proves camera preset switching, DOF preset behavior, and deterministic quality comparisons.
@@ -12,7 +13,7 @@ pub fn create() -> Scene {
 
     // 0: Ground
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.45, 0.45, 0.45),
+        albedo: Texture::solid(Color::rgb(0.45, 0.45, 0.45)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(0.0, -1000.0, 0.0),
@@ -23,7 +24,7 @@ pub fn create() -> Scene {
     // Row of spheres at varying depths along Z, centered at X=0
     // Near sphere (z = 2)
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.9, 0.2, 0.2),
+        albedo: Texture::solid(Color::rgb(0.9, 0.2, 0.2)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(-1.5, 0.5, 2.0),
@@ -33,7 +34,7 @@ pub fn create() -> Scene {
 
     // Mid-near sphere (z = 0)
     materials.push(Material::Glossy {
-        albedo: Color::rgb(0.2, 0.8, 0.2),
+        albedo: Texture::solid(Color::rgb(0.2, 0.8, 0.2)),
         roughness: 0.15,
     });
     objects.push(SceneObject::Sphere(Sphere::new(
@@ -44,7 +45,7 @@ pub fn create() -> Scene {
 
     // Mid sphere (z = -2)
     materials.push(Material::Specular {
-        albedo: Color::rgb(0.8, 0.8, 0.9),
+        albedo: Texture::solid(Color::rgb(0.8, 0.8, 0.9)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(1.5, 0.6, -2.0),
@@ -54,7 +55,7 @@ pub fn create() -> Scene {
 
     // Far sphere (z = -5)
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.3, 0.3, 0.9),
+        albedo: Texture::solid(Color::rgb(0.3, 0.3, 0.9)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(-0.5, 0.8, -5.0),
@@ -64,7 +65,7 @@ pub fn create() -> Scene {
 
     // Very far sphere (z = -8)
     materials.push(Material::Glossy {
-        albedo: Color::rgb(0.9, 0.7, 0.2),
+        albedo: Texture::solid(Color::rgb(0.9, 0.7, 0.2)),
         roughness: 0.3,
     });
     objects.push(SceneObject::Sphere(Sphere::new(
@@ -86,7 +87,7 @@ pub fn create() -> Scene {
 
     // Small accent spheres for visual interest
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.8, 0.4, 0.7),
+        albedo: Texture::solid(Color::rgb(0.8, 0.4, 0.7)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(2.5, 0.3, 1.0),
@@ -95,7 +96,7 @@ pub fn create() -> Scene {
     )));
 
     materials.push(Material::Specular {
-        albedo: Color::rgb(0.95, 0.95, 0.95),
+        albedo: Texture::solid(Color::rgb(0.95, 0.95, 0.95)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(-2.0, 0.4, -1.0),

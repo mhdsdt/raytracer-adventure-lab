@@ -1,6 +1,7 @@
 use crate::core::scene::Scene;
 
 use super::camera_dof_study;
+use super::glass_showcase;
 use super::materials_lighting_showcase;
 use super::mixed_geometry_validation;
 use super::stress_test;
@@ -11,6 +12,7 @@ pub fn all_scenes() -> Vec<Scene> {
         mixed_geometry_validation::create(),
         camera_dof_study::create(),
         stress_test::create(),
+        glass_showcase::create(),
     ]
 }
 
@@ -29,5 +31,6 @@ pub fn scene_ids() -> Vec<&'static str> {
         "mixed_geometry",
         "camera_dof_study",
         "stress_test",
+        "glass_showcase",
     ]
 }

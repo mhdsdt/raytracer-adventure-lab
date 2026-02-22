@@ -29,10 +29,16 @@ pub fn run(config: LaunchConfig) -> anyhow::Result<()> {
         return run_benchmark(&mut session, num_samples);
     }
 
-    run_windowed(&mut session, &config)
+    run_windowed(session, &config)
 }
 
-fn run_windowed(session: &mut RenderSession, config: &LaunchConfig) -> anyhow::Result<()> {
+fn run_windowed(mut session: RenderSession, config: &LaunchConfig) -> anyhow::Result<()> {
+    let scene_ids = catalog::scene_ids();
+    let mut scene_index = scene_ids
+        .iter()
+        .position(|&id| id == config.scene_id)
+        .unwrap_or(0);
+
     let mut window = Window::new(
         &format!("Ray Tracer — {}", session.scene.name),
         config.width as usize,
@@ -47,14 +53,31 @@ fn run_windowed(session: &mut RenderSession, config: &LaunchConfig) -> anyhow::R
     window.set_target_fps(60);
 
     while window.is_open() && !window.is_key_down(Key::Escape) {
-        handle_input(&window, session);
+        // Scene switching (S key) — rebuild session with next scene
+        if window.is_key_pressed(Key::S, minifb::KeyRepeat::No) {
+            scene_index = (scene_index + 1) % scene_ids.len();
+            if let Some(new_scene) = catalog::find_scene(scene_ids[scene_index]) {
+                let quality = session.state.quality;
+                let deterministic = session.deterministic;
+                session = RenderSession::new(
+                    new_scene,
+                    quality,
+                    deterministic,
+                    config.width,
+                    config.height,
+                );
+                window.set_title(&format!("Ray Tracer — {}", session.scene.name));
+            }
+        }
+
+        handle_input(&window, &mut session);
 
         let sample_start = Instant::now();
         session.render_step();
         let sample_ms = sample_start.elapsed().as_secs_f32() * 1000.0;
 
         // Render overlay in-place on the display buffer, then present
-        Overlay::render(session, sample_ms);
+        Overlay::render(&mut session, sample_ms);
 
         window
             .update_with_buffer(&session.display.pixels, config.width as usize, config.height as usize)

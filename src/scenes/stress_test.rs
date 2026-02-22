@@ -6,6 +6,7 @@ use crate::core::geometry::{SceneObject, Sphere, Triangle};
 use crate::core::material::Material;
 use crate::core::math::{Color, Vec3};
 use crate::core::scene::{CameraPreset, Scene};
+use crate::core::texture::Texture;
 
 /// Scene 4: Stress Test (200+ objects)
 /// Procedurally generated scene to benchmark BVH acceleration.
@@ -16,7 +17,7 @@ pub fn create() -> Scene {
 
     // 0: Ground
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.5, 0.5, 0.5),
+        albedo: Texture::solid(Color::rgb(0.5, 0.5, 0.5)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(0.0, -1000.0, 0.0),
@@ -42,28 +43,28 @@ pub fn create() -> Scene {
             let mat_roll: f32 = rng.gen();
             if mat_roll < 0.5 {
                 materials.push(Material::Diffuse {
-                    albedo: Color::rgb(
+                    albedo: Texture::solid(Color::rgb(
                         rng.gen::<f32>() * 0.8 + 0.1,
                         rng.gen::<f32>() * 0.8 + 0.1,
                         rng.gen::<f32>() * 0.8 + 0.1,
-                    ),
+                    )),
                 });
             } else if mat_roll < 0.8 {
                 materials.push(Material::Glossy {
-                    albedo: Color::rgb(
+                    albedo: Texture::solid(Color::rgb(
                         rng.gen::<f32>() * 0.5 + 0.5,
                         rng.gen::<f32>() * 0.5 + 0.5,
                         rng.gen::<f32>() * 0.5 + 0.5,
-                    ),
+                    )),
                     roughness: rng.gen::<f32>() * 0.4,
                 });
             } else {
                 materials.push(Material::Specular {
-                    albedo: Color::rgb(
+                    albedo: Texture::solid(Color::rgb(
                         rng.gen::<f32>() * 0.3 + 0.7,
                         rng.gen::<f32>() * 0.3 + 0.7,
                         rng.gen::<f32>() * 0.3 + 0.7,
-                    ),
+                    )),
                 });
             }
 
@@ -78,7 +79,7 @@ pub fn create() -> Scene {
     // 3 hero spheres in the center
     let hero_mat = materials.len();
     materials.push(Material::Specular {
-        albedo: Color::rgb(0.95, 0.95, 0.95),
+        albedo: Texture::solid(Color::rgb(0.95, 0.95, 0.95)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(0.0, 1.0, 0.0),
@@ -88,7 +89,7 @@ pub fn create() -> Scene {
 
     let hero_mat2 = materials.len();
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.8, 0.2, 0.2),
+        albedo: Texture::solid(Color::rgb(0.8, 0.2, 0.2)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(-2.5, 0.7, 0.0),
@@ -98,7 +99,7 @@ pub fn create() -> Scene {
 
     let hero_mat3 = materials.len();
     materials.push(Material::Glossy {
-        albedo: Color::rgb(0.2, 0.3, 0.8),
+        albedo: Texture::solid(Color::rgb(0.2, 0.3, 0.8)),
         roughness: 0.15,
     });
     objects.push(SceneObject::Sphere(Sphere::new(
@@ -115,11 +116,11 @@ pub fn create() -> Scene {
 
         let mat_idx = materials.len();
         materials.push(Material::Diffuse {
-            albedo: Color::rgb(
+            albedo: Texture::solid(Color::rgb(
                 rng.gen::<f32>() * 0.7 + 0.2,
                 rng.gen::<f32>() * 0.7 + 0.2,
                 rng.gen::<f32>() * 0.7 + 0.2,
-            ),
+            )),
         });
 
         objects.push(SceneObject::Triangle(Triangle::new(

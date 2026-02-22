@@ -36,7 +36,7 @@ impl Overlay {
                 last_sample_ms,
             ),
             String::new(),
-            "Q=Quality  C=Camera  D=DOF  Esc=Quit".to_string(),
+            "S=Scene  Q=Quality  C=Camera  D=DOF  Esc=Quit".to_string(),
         ]
     }
 

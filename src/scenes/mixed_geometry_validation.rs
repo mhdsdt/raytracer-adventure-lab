@@ -2,6 +2,7 @@ use crate::core::geometry::{SceneObject, Sphere, Triangle};
 use crate::core::material::Material;
 use crate::core::math::{Color, Vec3};
 use crate::core::scene::{CameraPreset, Scene};
+use crate::core::texture::Texture;
 
 /// Scene 2: Mixed Geometry Validation
 /// Proves triangle support with clearly visible triangles alongside spheres.
@@ -11,7 +12,7 @@ pub fn create() -> Scene {
 
     // 0: Ground
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.4, 0.4, 0.4),
+        albedo: Texture::solid(Color::rgb(0.4, 0.4, 0.4)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(0.0, -1000.0, 0.0),
@@ -23,7 +24,7 @@ pub fn create() -> Scene {
 
     // 1: Large upright blue triangle — front-facing, tilted toward camera
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.15, 0.35, 0.9),
+        albedo: Texture::solid(Color::rgb(0.15, 0.35, 0.9)),
     });
     objects.push(SceneObject::Triangle(Triangle::new(
         Vec3::new(-1.5, 0.0, 1.0),
@@ -34,7 +35,7 @@ pub fn create() -> Scene {
 
     // 2: Green glossy triangle — angled wall to the right
     materials.push(Material::Glossy {
-        albedo: Color::rgb(0.2, 0.8, 0.2),
+        albedo: Texture::solid(Color::rgb(0.2, 0.8, 0.2)),
         roughness: 0.1,
     });
     objects.push(SceneObject::Triangle(Triangle::new(
@@ -46,7 +47,7 @@ pub fn create() -> Scene {
 
     // 3: Orange diffuse triangle — angled wall to the left
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.9, 0.5, 0.1),
+        albedo: Texture::solid(Color::rgb(0.9, 0.5, 0.1)),
     });
     objects.push(SceneObject::Triangle(Triangle::new(
         Vec3::new(-4.0, 0.0, 0.0),
@@ -57,7 +58,7 @@ pub fn create() -> Scene {
 
     // 4: Specular triangle — reflective floor panel in front
     materials.push(Material::Specular {
-        albedo: Color::rgb(0.85, 0.85, 0.85),
+        albedo: Texture::solid(Color::rgb(0.85, 0.85, 0.85)),
     });
     objects.push(SceneObject::Triangle(Triangle::new(
         Vec3::new(-2.5, 0.01, 2.5),
@@ -70,7 +71,7 @@ pub fn create() -> Scene {
 
     // 5: Diffuse red sphere
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.8, 0.2, 0.2),
+        albedo: Texture::solid(Color::rgb(0.8, 0.2, 0.2)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(-1.8, 0.6, 3.0),
@@ -80,7 +81,7 @@ pub fn create() -> Scene {
 
     // 6: Glossy purple sphere
     materials.push(Material::Glossy {
-        albedo: Color::rgb(0.6, 0.3, 0.8),
+        albedo: Texture::solid(Color::rgb(0.6, 0.3, 0.8)),
         roughness: 0.2,
     });
     objects.push(SceneObject::Sphere(Sphere::new(
@@ -91,7 +92,7 @@ pub fn create() -> Scene {
 
     // 7: Specular sphere (mirror) sitting near the blue triangle
     materials.push(Material::Specular {
-        albedo: Color::rgb(0.95, 0.95, 0.95),
+        albedo: Texture::solid(Color::rgb(0.95, 0.95, 0.95)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(0.0, 0.4, 2.5),

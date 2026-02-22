@@ -8,6 +8,7 @@ use crate::core::image_buffer::ImageBuffer;
 use crate::core::renderer;
 use crate::core::renderer::RenderProfile;
 use crate::core::scene::Scene;
+use crate::core::tonemapping;
 use crate::presets::quality_profiles::QualityPreset;
 
 use super::reset_policy;
@@ -91,13 +92,15 @@ impl RenderSession {
     fn update_display(&mut self) {
         let width = self.display.width;
         let acc = &self.accumulation;
+        let exposure = self.scene.exposure;
         self.display.pixels
             .par_chunks_mut(width as usize)
             .enumerate()
             .for_each(|(y, row)| {
                 for x in 0..width as usize {
                     let color = acc.get_averaged_color(x as u32, y as u32);
-                    row[x] = color.to_pixel();
+                    let tonemapped = tonemapping::tonemap_reinhard(color, exposure);
+                    row[x] = tonemapped.to_pixel();
                 }
             });
     }

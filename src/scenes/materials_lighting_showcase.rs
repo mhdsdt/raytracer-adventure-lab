@@ -2,6 +2,7 @@ use crate::core::geometry::{SceneObject, Sphere};
 use crate::core::material::Material;
 use crate::core::math::{Color, Vec3};
 use crate::core::scene::{CameraPreset, Scene};
+use crate::core::texture::Texture;
 
 /// Scene 1: Materials and Lighting Showcase
 /// Demonstrates spheres, material variation, emissive lighting, sky background, progressive refinement.
@@ -11,7 +12,7 @@ pub fn create() -> Scene {
 
     // 0: Ground — large diffuse grey sphere
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.5, 0.5, 0.5),
+        albedo: Texture::solid(Color::rgb(0.5, 0.5, 0.5)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(0.0, -1000.0, 0.0),
@@ -21,7 +22,7 @@ pub fn create() -> Scene {
 
     // 1: Center — diffuse red
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.8, 0.2, 0.2),
+        albedo: Texture::solid(Color::rgb(0.8, 0.2, 0.2)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(0.0, 1.0, 0.0),
@@ -31,7 +32,7 @@ pub fn create() -> Scene {
 
     // 2: Left — specular mirror
     materials.push(Material::Specular {
-        albedo: Color::rgb(0.9, 0.9, 0.9),
+        albedo: Texture::solid(Color::rgb(0.9, 0.9, 0.9)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(-2.5, 1.0, 0.0),
@@ -41,7 +42,7 @@ pub fn create() -> Scene {
 
     // 3: Right — glossy blue
     materials.push(Material::Glossy {
-        albedo: Color::rgb(0.3, 0.3, 0.8),
+        albedo: Texture::solid(Color::rgb(0.3, 0.3, 0.8)),
         roughness: 0.3,
     });
     objects.push(SceneObject::Sphere(Sphere::new(
@@ -63,7 +64,7 @@ pub fn create() -> Scene {
 
     // 5: Small glossy green sphere in front
     materials.push(Material::Glossy {
-        albedo: Color::rgb(0.2, 0.7, 0.3),
+        albedo: Texture::solid(Color::rgb(0.2, 0.7, 0.3)),
         roughness: 0.15,
     });
     objects.push(SceneObject::Sphere(Sphere::new(
@@ -74,7 +75,7 @@ pub fn create() -> Scene {
 
     // 6: Small diffuse yellow sphere
     materials.push(Material::Diffuse {
-        albedo: Color::rgb(0.9, 0.8, 0.2),
+        albedo: Texture::solid(Color::rgb(0.9, 0.8, 0.2)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(1.2, 0.35, 1.8),
@@ -84,7 +85,7 @@ pub fn create() -> Scene {
 
     // 7: Highly reflective small sphere
     materials.push(Material::Specular {
-        albedo: Color::rgb(1.0, 0.8, 0.6),
+        albedo: Texture::solid(Color::rgb(1.0, 0.8, 0.6)),
     });
     objects.push(SceneObject::Sphere(Sphere::new(
         Vec3::new(0.5, 0.25, 3.0),

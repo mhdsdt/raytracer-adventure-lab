@@ -1,31 +1,39 @@
 use rand::Rng;
 
-use super::math::{Color, Ray, Vec3};
 use super::geometry::HitRecord;
+use super::math::{Color, Ray, Vec3};
 use super::sampling;
+use super::texture::Texture;
 
-/// Material types supported in Phase 1.
+/// Material types supported through Phase 3.
 #[derive(Debug, Clone)]
 pub enum Material {
-    /// Lambertian diffuse: scatters in random hemisphere direction.
-    Diffuse { albedo: Color },
-    /// Perfect specular mirror reflection.
-    Specular { albedo: Color },
-    /// Glossy: interpolates between specular reflection and diffuse scatter.
-    /// `roughness` in [0, 1]: 0 = mirror, 1 = fully diffuse.
-    Glossy { albedo: Color, roughness: f32 },
-    /// Emissive: emits light with given color and intensity.
-    Emissive { color: Color, intensity: f32 },
+    Diffuse {
+        albedo: Texture,
+    },
+    Specular {
+        albedo: Texture,
+    },
+    Glossy {
+        albedo: Texture,
+        roughness: f32,
+    },
+    Emissive {
+        color: Color,
+        intensity: f32,
+    },
+    Dielectric {
+        ior: f32,
+        tint: Color,
+    },
 }
 
-/// Result of a material scatter event.
 pub struct ScatterResult {
     pub scattered_ray: Ray,
     pub attenuation: Color,
 }
 
 impl Material {
-    /// Returns the emitted light from this material (zero for non-emissive).
     pub fn emitted(&self) -> Color {
         match self {
             Material::Emissive { color, intensity } => *color * *intensity,
@@ -33,14 +41,18 @@ impl Material {
         }
     }
 
-    /// Scatter an incoming ray at a hit point, returning the scattered ray and color attenuation.
-    pub fn scatter<R: Rng>(&self, ray: &Ray, hit: &HitRecord, rng: &mut R) -> Option<ScatterResult> {
+    pub fn scatter<R: Rng>(
+        &self,
+        ray: &Ray,
+        hit: &HitRecord,
+        rng: &mut R,
+    ) -> Option<ScatterResult> {
         match self {
             Material::Diffuse { albedo } => {
                 let scatter_dir = sampling::random_hemisphere_direction(hit.normal, rng);
                 Some(ScatterResult {
                     scattered_ray: Ray::new(hit.point + hit.normal * 1e-4, scatter_dir),
-                    attenuation: *albedo,
+                    attenuation: albedo.evaluate(hit.point),
                 })
             }
             Material::Specular { albedo } => {
@@ -48,31 +60,92 @@ impl Material {
                 if reflected.dot(hit.normal) > 0.0 {
                     Some(ScatterResult {
                         scattered_ray: Ray::new(hit.point + hit.normal * 1e-4, reflected),
-                        attenuation: *albedo,
+                        attenuation: albedo.evaluate(hit.point),
                     })
                 } else {
                     None
                 }
             }
-            Material::Glossy { albedo, roughness } => {
+            Material::Glossy {
+                albedo,
+                roughness,
+            } => {
                 let reflected = ray.direction.normalized().reflect(hit.normal);
                 let diffuse_dir = sampling::random_hemisphere_direction(hit.normal, rng);
-                // Lerp between perfect reflection and diffuse based on roughness
                 let scatter_dir = Vec3::lerp(reflected, diffuse_dir, *roughness).normalized();
                 if scatter_dir.dot(hit.normal) > 0.0 {
                     Some(ScatterResult {
                         scattered_ray: Ray::new(hit.point + hit.normal * 1e-4, scatter_dir),
-                        attenuation: *albedo,
+                        attenuation: albedo.evaluate(hit.point),
                     })
                 } else {
-                    // Fallback: use the diffuse direction if lerped direction goes below surface
                     Some(ScatterResult {
                         scattered_ray: Ray::new(hit.point + hit.normal * 1e-4, diffuse_dir),
-                        attenuation: *albedo,
+                        attenuation: albedo.evaluate(hit.point),
                     })
                 }
             }
             Material::Emissive { .. } => None,
+            Material::Dielectric { ior, tint } => {
+                scatter_dielectric(ray, hit, *ior, *tint, rng)
+            }
         }
     }
+}
+
+/// Glass/dielectric scatter: Snell's law + Schlick Fresnel + total internal reflection.
+fn scatter_dielectric<R: Rng>(
+    ray: &Ray,
+    hit: &HitRecord,
+    ior: f32,
+    tint: Color,
+    rng: &mut R,
+) -> Option<ScatterResult> {
+    let unit_dir = ray.direction.normalized();
+
+    // Refraction ratio: n1/n2
+    let refraction_ratio = if hit.front_face { 1.0 / ior } else { ior };
+
+    let cos_theta = (-unit_dir).dot(hit.normal).min(1.0);
+    let sin_theta = (1.0 - cos_theta * cos_theta).sqrt();
+
+    // Total internal reflection check
+    let cannot_refract = refraction_ratio * sin_theta > 1.0;
+
+    // Schlick's approximation for Fresnel reflectance
+    let reflectance = schlick(cos_theta, refraction_ratio);
+
+    let direction = if cannot_refract || reflectance > rng.gen::<f32>() {
+        // Reflect
+        unit_dir.reflect(hit.normal)
+    } else {
+        // Refract using Snell's law
+        refract(unit_dir, hit.normal, refraction_ratio)
+    };
+
+    // Bias the origin slightly along the direction to avoid self-intersection
+    let bias = if direction.dot(hit.normal) > 0.0 {
+        hit.normal * 1e-4
+    } else {
+        -hit.normal * 1e-4
+    };
+
+    Some(ScatterResult {
+        scattered_ray: Ray::new(hit.point + bias, direction),
+        attenuation: tint,
+    })
+}
+
+/// Schlick's approximation for Fresnel reflectance.
+fn schlick(cosine: f32, refraction_ratio: f32) -> f32 {
+    let r0 = ((1.0 - refraction_ratio) / (1.0 + refraction_ratio)).powi(2);
+    r0 + (1.0 - r0) * (1.0 - cosine).powi(5)
+}
+
+/// Snell's law refraction.
+fn refract(uv: Vec3, n: Vec3, etai_over_etat: f32) -> Vec3 {
+    let cos_theta = (-uv).dot(n).min(1.0);
+    let r_out_perp = (uv + n * cos_theta) * etai_over_etat;
+    let r_out_parallel = n * -(1.0 - r_out_perp.length_squared()).abs().sqrt();
+    r_out_perp + r_out_parallel
 }
