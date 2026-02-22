@@ -17,6 +17,10 @@ pub struct RenderProfile {
 /// Minimum bounces before Russian roulette kicks in.
 const MIN_BOUNCES_BEFORE_RR: u32 = 3;
 
+/// Maximum per-sample radiance per channel. Clamps fireflies from bright
+/// HDR hotspots amplified through glass caustics and Russian roulette.
+const FIREFLY_CLAMP: f32 = 10.0;
+
 /// Render one full sample pass in parallel and merge into the accumulation buffer.
 pub fn render_sample_pass(
     scene: &Scene,
@@ -49,7 +53,8 @@ pub fn render_sample_pass(
                 let jitter_y: f32 = rng.gen();
                 let ray =
                     camera.get_ray(x, y as u32, width, height, jitter_x, jitter_y, &mut rng);
-                row[x as usize] = trace_ray(scene, &ray, max_bounces, &mut rng);
+                let color = trace_ray(scene, &ray, max_bounces, &mut rng);
+                row[x as usize] = clamp_fireflies(color);
             }
         });
 
@@ -60,6 +65,15 @@ pub fn render_sample_pass(
         }
     }
     accumulation.increment_sample_count();
+}
+
+/// Clamp per-sample color to suppress firefly outliers.
+fn clamp_fireflies(color: Color) -> Color {
+    Color::rgb(
+        color.r().min(FIREFLY_CLAMP),
+        color.g().min(FIREFLY_CLAMP),
+        color.b().min(FIREFLY_CLAMP),
+    )
 }
 
 /// Trace a single ray with Russian roulette path termination.
