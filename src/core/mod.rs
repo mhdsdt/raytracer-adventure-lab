@@ -7,6 +7,7 @@ pub mod geometry;
 pub mod image_buffer;
 pub mod material;
 pub mod math;
+pub mod mesh;
 pub mod renderer;
 pub mod sampling;
 pub mod scene;

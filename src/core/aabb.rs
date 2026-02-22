@@ -40,16 +40,10 @@ impl Aabb {
         (self.min + self.max) * 0.5
     }
 
-    /// Longest axis: 0 = X, 1 = Y, 2 = Z.
-    pub fn longest_axis(&self) -> usize {
+    /// Surface area of the AABB (for SAH cost evaluation).
+    pub fn surface_area(&self) -> f32 {
         let extent = self.max - self.min;
-        if extent.x > extent.y && extent.x > extent.z {
-            0
-        } else if extent.y > extent.z {
-            1
-        } else {
-            2
-        }
+        2.0 * (extent.x * extent.y + extent.y * extent.z + extent.z * extent.x)
     }
 
     /// Fast ray-AABB intersection test (slab method).

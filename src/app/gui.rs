@@ -311,22 +311,15 @@ pub fn run_windowed(
     width: u32,
     height: u32,
 ) -> anyhow::Result<()> {
-    // Build scene entry list for the dropdown
-    let all_scenes = catalog::all_scenes();
-    let scene_entries: Vec<SceneEntry> = all_scenes
-        .iter()
-        .map(|s| SceneEntry {
-            id: s.id,
-            name: s.name,
-        })
+    // Build scene entry list for the dropdown (lightweight, no scene creation)
+    let scene_entries: Vec<SceneEntry> = catalog::scene_entries()
+        .into_iter()
+        .map(|(id, name)| SceneEntry { id, name })
         .collect();
     let scene_index = scene_entries
         .iter()
         .position(|e| e.id == scene_id)
         .unwrap_or(0);
-
-    // Drop the temporary scenes (we only needed their metadata)
-    drop(all_scenes);
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()

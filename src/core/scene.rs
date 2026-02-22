@@ -7,6 +7,7 @@ use super::material::Material;
 use super::math::{Color, Ray, Vec3};
 
 /// A complete scene: objects, materials, BVH, environment, and metadata.
+#[allow(dead_code)]
 pub struct Scene {
     pub id: &'static str,
     pub name: &'static str,

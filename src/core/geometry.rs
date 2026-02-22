@@ -92,6 +92,8 @@ pub struct Triangle {
     pub v1: Vec3,
     pub v2: Vec3,
     pub material_index: usize,
+    /// Per-vertex normals for smooth shading. None = flat shading.
+    pub normals: Option<[Vec3; 3]>,
 }
 
 impl Triangle {
@@ -101,6 +103,25 @@ impl Triangle {
             v1,
             v2,
             material_index,
+            normals: None,
+        }
+    }
+
+    pub fn with_normals(
+        v0: Vec3,
+        v1: Vec3,
+        v2: Vec3,
+        n0: Vec3,
+        n1: Vec3,
+        n2: Vec3,
+        material_index: usize,
+    ) -> Self {
+        Triangle {
+            v0,
+            v1,
+            v2,
+            material_index,
+            normals: Some([n0, n1, n2]),
         }
     }
 
@@ -108,7 +129,7 @@ impl Triangle {
         Aabb::from_points(&[self.v0, self.v1, self.v2])
     }
 
-    /// Möller–Trumbore intersection
+    /// Möller–Trumbore intersection with optional smooth normal interpolation.
     pub fn hit(&self, ray: &Ray, t_min: f32, t_max: f32) -> Option<HitRecord> {
         let edge1 = self.v1 - self.v0;
         let edge2 = self.v2 - self.v0;
@@ -138,7 +159,15 @@ impl Triangle {
         }
 
         let point = ray.at(t);
-        let outward_normal = edge1.cross(edge2).normalized();
+
+        // Compute normal: interpolate vertex normals if available, else use face normal
+        let outward_normal = if let Some([n0, n1, n2]) = self.normals {
+            let w = 1.0 - u - v;
+            (n0 * w + n1 * u + n2 * v).normalized()
+        } else {
+            edge1.cross(edge2).normalized()
+        };
+
         Some(HitRecord::with_face_normal(
             t,
             point,
