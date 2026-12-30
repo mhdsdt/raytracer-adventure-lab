@@ -152,17 +152,22 @@ impl Color {
     pub fn r(self) -> f32 {
         self.x
     }
+
     pub fn g(self) -> f32 {
         self.y
     }
+
     pub fn b(self) -> f32 {
         self.z
     }
 
-    /// Convert linear color to sRGB gamma-corrected u32 pixel (0xRRGGBB)
     pub fn to_pixel(self) -> u32 {
         fn linear_to_srgb(c: f32) -> u8 {
-            let c = c.clamp(0.0, 1.0);
+            let c = if c.is_finite() {
+                c.clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
             let corrected = if c <= 0.0031308 {
                 12.92 * c
             } else {
@@ -190,5 +195,54 @@ impl Ray {
 
     pub fn at(self, t: f32) -> Vec3 {
         self.origin + self.direction * t
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn vec3_operations_and_zero_normalize() {
+        let a = Vec3::new(1.0, 2.0, 3.0);
+        let b = Vec3::new(4.0, -5.0, 6.0);
+        assert_eq!(a.dot(b), 12.0);
+
+        let c = a.cross(b);
+        assert!(c.dot(a).abs() < 1e-5);
+        assert!(c.dot(b).abs() < 1e-5);
+
+        assert_eq!(Vec3::ZERO.normalized(), Vec3::ZERO);
+        assert!((a.normalized().length() - 1.0).abs() < 1e-6);
+
+        let reflected = Vec3::new(1.0, -1.0, 0.0).reflect(Vec3::UP);
+        assert_eq!(reflected, Vec3::new(1.0, 1.0, 0.0));
+        assert_eq!(
+            Vec3::lerp(Vec3::ZERO, Vec3::ONE, 0.25),
+            Vec3::new(0.25, 0.25, 0.25)
+        );
+    }
+
+    #[test]
+    fn color_to_pixel_srgb_and_clamping() {
+        assert_eq!(Color::BLACK.to_pixel(), 0x000000);
+        assert_eq!(Color::WHITE.to_pixel(), 0xFFFFFF);
+        assert_eq!(
+            Color::rgb(-1.0, f32::NAN, f32::INFINITY).to_pixel(),
+            0x000000
+        );
+
+        let low = Color::rgb(0.002, 0.0, 0.0).to_pixel() >> 16;
+        let expected_low = (12.92 * 0.002 * 255.0 + 0.5) as u32;
+        assert_eq!(low, expected_low);
+
+        let mid = (Color::rgb(0.5, 0.5, 0.5).to_pixel() >> 16) & 0xFF;
+        assert!((mid as i32 - 188).abs() <= 1);
+    }
+
+    #[test]
+    fn ray_at_advances_linearly() {
+        let ray = Ray::new(Vec3::new(1.0, 2.0, 3.0), Vec3::new(0.0, 1.0, 0.0));
+        assert_eq!(ray.at(2.5), Vec3::new(1.0, 4.5, 3.0));
     }
 }
